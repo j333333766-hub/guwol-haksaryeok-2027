@@ -166,12 +166,13 @@ const EV=[
  ['2027-02-25','new','반편성 결과·시간표 안내','학교 홈페이지'],
  ['2027-02-25','staff','학년 간담회','10:00 1학년 · 11:00 2학년 · 13:00 3학년 · 학년부(신) 근무'],
  ['2027-02-26','staff','2027학년도 기획위원회 13:00',''],
+ ['2027-03-02','aca','개학식·입학식','2027학년도 시작'],
 ];
 const WD='일월화수목금토';
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const byDay={}; EV.forEach(e=>(byDay[e[0]]??=[]).push(e));
 const START=new Date(2026,11,27), END=new Date(2027,2,6);
-const inRange=d=>d>=new Date(2027,0,1)&&d<=new Date(2027,1,28);
+const inRange=d=>d>=new Date(2027,0,1)&&d<=new Date(2027,2,2);
 const isVac=d=>d>=new Date(2027,0,8)&&d<=new Date(2027,1,28);
 const todayKey=key(new Date());
 const off=new Set();
@@ -201,7 +202,7 @@ function build(){
   cal.querySelectorAll('.day:not(.out)').forEach(el=>el.onclick=()=>openDay(el.dataset.k));
 
   // list
-  const days=[...new Set([...Object.keys(byDay),...Object.keys(HOL)])].filter(k=>k<'2027-03-01').sort();
+  const days=[...new Set([...Object.keys(byDay),...Object.keys(HOL)])].filter(k=>k<='2027-03-02').sort();
   document.getElementById('list').innerHTML=days.map(k=>{
     const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd), hol=HOL[k];
     return `<div class="row" data-k="${k}"><div class="d ${hol||dt.getDay()==0?'red':''}">${m}. ${dd}.<em>(${WD[dt.getDay()]})</em></div>
