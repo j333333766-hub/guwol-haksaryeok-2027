@@ -3,35 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>구월중학교 2027년 1·2월 학사력</title>
+<title>구월중학교 2027 1·2월 학사력</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  body{margin:0;font-family:"Malgun Gothic","맑은 고딕",sans-serif;background:#f3f4f6;color:#222}
-  header{background:#fff;border-bottom:1px solid #ddd;padding:14px 16px;position:sticky;top:0;z-index:1}
-  .wrap{max-width:1200px;margin:0 auto}
-  h1{font-size:1.25rem;margin:0 0 8px}
-  nav{display:flex;gap:8px;flex-wrap:wrap}
-  nav a{display:inline-block;padding:7px 14px;border-radius:6px;background:#e5e7eb;color:#222;text-decoration:none;font-weight:600;font-size:.95rem}
-  nav a.pdf{background:#1d4ed8;color:#fff}
-  main{padding:16px}
-  section{background:#fff;border:1px solid #ddd;border-radius:8px;margin:0 auto 20px;padding:10px;scroll-margin-top:110px}
-  section h2{font-size:1.05rem;margin:4px 4px 10px}
-  img{width:100%;height:auto;display:block}
-  p.note{font-size:.85rem;color:#555;margin:8px 4px 0}
+:root{
+  --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --bg:#f6f7fb; --card:#fff;
+  --red:#dc2626; --blue:#2563eb;
+  --c-hol:#dc2626;  --c-hol-bg:#fee2e2;
+  --c-aca:#1d4ed8;  --c-aca-bg:#dbeafe;
+  --c-new:#047857;  --c-new-bg:#d1fae5;
+  --c-hr:#7c3aed;   --c-hr-bg:#ede9fe;
+  --c-staff:#b45309;--c-staff-bg:#fef3c7;
+  --vac:#f1f5f9;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 18px}
+.eyebrow{font-size:.85rem;font-weight:600;color:var(--sub);letter-spacing:.02em}
+h1{margin:4px 0 6px;font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--c-aca)}
+.lead{margin:0;color:var(--sub);font-size:.95rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:18px 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px 5px 9px;font:inherit;font-size:.82rem;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.legend button i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend button.off{opacity:.4}
+.right{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:.85rem;color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* calendar */
+.cal{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dow,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{padding:10px 10px;font-size:.8rem;font-weight:700;color:var(--sub);border-bottom:1px solid var(--line);background:#fafafa}
+.dow div:first-child{color:var(--red)} .dow div:last-child{color:var(--blue)}
+.week{border-bottom:1px solid var(--line)} .week:last-child{border-bottom:0}
+.day{min-height:118px;padding:8px 7px 9px;border-right:1px solid var(--line);position:relative;cursor:pointer;transition:background .12s}
+.day:last-child{border-right:0}
+.day:hover{background:#fbfcff}
+.day.vac{background:var(--vac)}
+.day.vac:hover{background:#eaf0f6}
+.day.out{background:#fafafa;color:#c0c4cc;cursor:default}
+.day.out .num{color:#c7cbd1!important}
+.top{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.num{font-weight:700;font-size:1.02rem;line-height:1}
+.mon{font-size:.72rem;font-weight:700;color:#fff;background:var(--ink);border-radius:5px;padding:2px 6px}
+.sun .num,.hol .num{color:var(--red)} .sat .num{color:var(--blue)}
+.hname{font-size:.75rem;font-weight:600;color:var(--red)}
+.today{box-shadow:inset 0 0 0 2px var(--c-aca)}
+.ev{display:block;font-size:.76rem;line-height:1.3;padding:3px 6px;border-radius:6px;margin-top:3px;font-weight:600;border-left:3px solid currentColor;word-break:keep-all}
+.ev small{display:block;font-weight:500;opacity:.85}
+.ev.aca{color:var(--c-aca);background:var(--c-aca-bg)}
+.ev.new{color:var(--c-new);background:var(--c-new-bg)}
+.ev.hr{color:var(--c-hr);background:var(--c-hr-bg)}
+.ev.staff{color:var(--c-staff);background:var(--c-staff-bg)}
+.ev.hidden,.dot.hidden{display:none}
+.vlabel{position:absolute;right:8px;top:9px;font-size:.68rem;color:#64748b;font-weight:600}
+.dots{display:none}
+
+/* list */
+h2{font-size:1.15rem;margin:34px 0 12px;font-weight:800}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .d{padding:12px 14px;font-weight:700;font-size:.92rem;background:#fafafa;border-right:1px solid var(--line)}
+.row .d em{font-style:normal;font-weight:600;color:var(--sub);font-size:.8rem;margin-left:4px}
+.row .d.red{color:var(--red)}
+.row .items{padding:8px 12px}
+.row .ev{display:inline-block;margin:3px 4px 3px 0;max-width:100%;vertical-align:top}
+.row.hidden{display:none}
+footer{color:var(--sub);font-size:.8rem;padding:26px 0 40px}
+
+/* detail */
+dialog{border:0;border-radius:14px;padding:0;width:min(420px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,23,42,.35)}
+.dh{padding:16px 18px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.dh b{font-size:1.05rem}
+.dh button{border:0;background:none;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--sub)}
+.db{padding:10px 18px 18px}
+.db .ev{font-size:.88rem;padding:7px 10px;margin-top:8px}
+.db .none{color:var(--sub);font-size:.9rem;padding:8px 0}
+
+@media (max-width:760px){
+  h1{font-size:1.45rem}
+  .day{min-height:58px;padding:6px 4px}
+  .day .ev,.vlabel,.hname{display:none}
+  .mon{font-size:.62rem;padding:1px 4px}
+  .top{flex-wrap:wrap;gap:3px;margin-bottom:4px}
+  .num{font-size:.9rem}
+  .dots{display:flex;flex-wrap:wrap;gap:3px}
+  .dot{width:7px;height:7px;border-radius:50%}
+  .row{grid-template-columns:84px minmax(0,1fr)}
+  .row .d{padding:10px}
+}
+@media print{
+  body{background:#fff} .toolbar .right,h2,.list,footer{display:none}
+  .cal{box-shadow:none} .day{min-height:96px}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>구월중학교 2027년 1·2월 학사력</h1>
-  <nav>
-    <a href="#jan">1월</a>
-    <a href="#feb">2월</a>
-    <a class="pdf" href="haksaryeok-2027-1-2.pdf" download="2027.1~2월 학사력.pdf">PDF 내려받기</a>
-  </nav>
-</div></header>
-<main class="wrap">
-  <section id="jan"><h2>2027년 1월</h2><img src="jan.png" alt="2027년 1월 학사력"></section>
-  <section id="feb"><h2>2027년 2월</h2><img src="feb.png" alt="2027년 2월 학사력"></section>
-  <p class="note">일정은 사정에 따라 바뀔 수 있습니다. 휴대폰에서는 그림을 두 손가락으로 벌려 크게 볼 수 있습니다.</p>
-</main>
+<div class="wrap">
+<header>
+  <div class="eyebrow">구월중학교 · 2026학년도 학년말</div>
+  <h1>2027년 <span>1·2월</span> 학사력</h1>
+  <p class="lead">졸업식부터 새 학년 준비까지 한눈에 봅니다. 날짜를 누르면 자세한 내용이 나옵니다.</p>
+</header>
+
+<div class="toolbar">
+  <div class="legend" id="legend"></div>
+  <div class="right">
+    <a class="btn" href="haksaryeok-2027-1-2.pdf" download="2027.1~2월 학사력.pdf">인쇄용 PDF</a>
+  </div>
+</div>
+
+<div class="cal" id="cal">
+  <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+</div>
+
+<h2>날짜별 일정</h2>
+<div class="list" id="list"></div>
+
+<footer>회색 바탕은 학년말 방학(1.8.~2.28.)입니다. 일정은 학교 사정에 따라 바뀔 수 있습니다.</footer>
+</div>
+
+<dialog id="dlg"><div class="dh"><b id="dt"></b><button onclick="dlg.close()" aria-label="닫기">×</button></div><div class="db" id="dbody"></div></dialog>
+
+<script>
+const CATS={
+  aca:{name:'학사·졸업',color:'var(--c-aca)'},
+  new:{name:'신입생',color:'var(--c-new)'},
+  hr:{name:'인사',color:'var(--c-hr)'},
+  staff:{name:'교직원',color:'var(--c-staff)'},
+};
+const HOL={'2027-01-01':'신정','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절'};
+const EV=[
+ ['2027-01-04','aca','졸업·진급 사정회','교직원협의회'],
+ ['2027-01-06','aca','교과서 배부','1,2학년(신 2,3학년) · 창의학력부'],
+ ['2027-01-06','aca','졸업식 예행연습','5,6교시 · 강당'],
+ ['2027-01-07','aca','졸업식 10:00',''],
+ ['2027-01-07','aca','1,2학년 종업식','1교시 08:40~09:25 · 2교시 09:30~10:15'],
+ ['2027-01-08','aca','학년말 방학 시작','1.8.~2.28.'],
+ ['2027-01-15','new','중학교 배정 발표',''],
+ ['2027-01-18','new','신입생 소집일 15:00','2월 소집일·교복·자유학기제 등 안내, 신입생 자료 준비'],
+ ['2027-01-18','staff','3학년부 근무 14:30',''],
+ ['2027-02-03','hr','전보 내신 결과 발표','교감 회의'],
+ ['2027-02-10','aca','학생부 점검일','1,2,3학년'],
+ ['2027-02-11','aca','학생부 점검일','1,2,3학년'],
+ ['2027-02-11','hr','신규교사 발표',''],
+ ['2027-02-15','aca','학교생활기록부 결재',''],
+ ['2027-02-15','hr','인사자문위원회',''],
+ ['2027-02-16','staff','교육과정 워크숍 (1일차)','2026·2027학년도 근무 전교직원 출근'],
+ ['2027-02-16','staff','교장선생님 정년퇴임식 & 송별회',''],
+ ['2027-02-17','staff','교육과정 워크숍 (2일차)','2026·2027학년도 근무 전교직원 출근'],
+ ['2027-02-22','new','신입생 OT','08:50~11:00 · 1학년 교실'],
+ ['2027-02-22','staff','1학년부 근무 · 부장(신) 협의회',''],
+ ['2027-02-25','new','반편성 결과·시간표 안내','학교 홈페이지'],
+ ['2027-02-25','staff','학년 간담회','10:00 1학년 · 11:00 2학년 · 13:00 3학년 · 학년부(신) 근무'],
+ ['2027-02-26','staff','2027학년도 기획위원회 13:00',''],
+];
+const WD='일월화수목금토';
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const byDay={}; EV.forEach(e=>(byDay[e[0]]??=[]).push(e));
+const START=new Date(2026,11,27), END=new Date(2027,2,6);
+const inRange=d=>d>=new Date(2027,0,1)&&d<=new Date(2027,1,28);
+const isVac=d=>d>=new Date(2027,0,8)&&d<=new Date(2027,1,28);
+const todayKey=key(new Date());
+const off=new Set();
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const chip=(e,withSub)=>`<span class="ev ${e[1]}" data-c="${e[1]}">${esc(e[2])}${withSub&&e[3]?`<small>${esc(e[3])}</small>`:''}</span>`;
+
+function build(){
+  const cal=document.getElementById('cal');
+  let d=new Date(START), html='';
+  while(d<=END){
+    html+='<div class="week">';
+    for(let i=0;i<7;i++){
+      const k=key(d), wd=d.getDay(), inr=inRange(d), hol=HOL[k];
+      const cls=['day', wd==0?'sun':'', wd==6?'sat':'', hol?'hol':'', inr&&isVac(d)?'vac':'', !inr?'out':'', k==todayKey?'today':''].join(' ');
+      const showMon=d.getDate()==1 || (+d==+START);
+      const evs=byDay[k]||[];
+      html+=`<div class="${cls}" data-k="${k}">
+        <div class="top">${showMon?`<span class="mon">${d.getMonth()+1}월</span>`:''}<span class="num">${d.getDate()}</span>${hol?`<span class="hname">${hol}</span>`:''}</div>
+        ${evs.map(e=>chip(e,false)).join('')}
+        <div class="dots">${hol?'<i class="dot" style="background:var(--c-hol)"></i>':''}${evs.map(e=>`<i class="dot" data-c="${e[1]}" style="background:${CATS[e[1]].color}"></i>`).join('')}</div>
+      </div>`;
+      d.setDate(d.getDate()+1);
+    }
+    html+='</div>';
+  }
+  cal.insertAdjacentHTML('beforeend',html);
+  cal.querySelectorAll('.day:not(.out)').forEach(el=>el.onclick=()=>openDay(el.dataset.k));
+
+  // list
+  const days=[...new Set([...Object.keys(byDay),...Object.keys(HOL)])].filter(k=>k<'2027-03-01').sort();
+  document.getElementById('list').innerHTML=days.map(k=>{
+    const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd), hol=HOL[k];
+    return `<div class="row" data-k="${k}"><div class="d ${hol||dt.getDay()==0?'red':''}">${m}. ${dd}.<em>(${WD[dt.getDay()]})</em></div>
+      <div class="items">${hol?`<span class="ev" style="color:var(--c-hol);background:var(--c-hol-bg)">${hol}</span>`:''}${(byDay[k]||[]).map(e=>chip(e,true)).join('')}</div></div>`;
+  }).join('');
+
+  // legend
+  document.getElementById('legend').innerHTML=Object.entries(CATS).map(([c,v])=>`<button data-c="${c}"><i style="background:${v.color}"></i>${v.name}</button>`).join('')+
+    `<button disabled style="cursor:default"><i style="background:var(--c-hol)"></i>공휴일</button>`;
+  document.querySelectorAll('.legend button[data-c]').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c; off.has(c)?off.delete(c):off.add(c); b.classList.toggle('off'); applyFilter();
+  });
+}
+function applyFilter(){
+  document.querySelectorAll('[data-c].ev,[data-c].dot').forEach(el=>el.classList.toggle('hidden',off.has(el.dataset.c)));
+  document.querySelectorAll('.row').forEach(r=>{
+    const vis=[...r.querySelectorAll('.ev')].some(e=>!e.classList.contains('hidden'));
+    r.classList.toggle('hidden',!vis);
+  });
+}
+function openDay(k){
+  const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd);
+  document.getElementById('dt').textContent=`${y}년 ${m}월 ${dd}일 (${WD[dt.getDay()]})`;
+  const hol=HOL[k], evs=byDay[k]||[];
+  let h=hol?`<span class="ev" style="color:var(--c-hol);background:var(--c-hol-bg)">${hol}</span>`:'';
+  h+=evs.map(e=>chip(e,true)).join('');
+  if(isVac(dt)) h+=`<div class="none">학년말 방학 기간입니다.</div>`;
+  if(!hol&&!evs.length&&!isVac(dt)) h='<div class="none">등록된 일정이 없습니다.</div>';
+  document.getElementById('dbody').innerHTML=h;
+  document.getElementById('dlg').showModal();
+}
+build();
+</script>
 </body>
 </html>
