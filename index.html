@@ -85,6 +85,38 @@ dialog::backdrop{background:rgba(15,23,42,.35)}
 .db .ev{font-size:.88rem;padding:7px 10px;margin-top:8px}
 .db .none{color:var(--sub);font-size:.9rem;padding:8px 0}
 
+/* estimate, admin, forms */
+.ev.est{border-left-style:dashed;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 6px,transparent 6px 12px)}
+.ev .tag{display:inline-block;font-size:.66rem;font-weight:700;border:1px dashed currentColor;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.legend button.estbtn{border-style:dashed}
+.legend button.estbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.status{font-size:.78rem;color:var(--sub)}
+.status.bad{color:#b91c1c}
+.btn.admin{border-color:#0f172a}
+.btn .badge{background:#dc2626;color:#fff;border-radius:999px;padding:0 6px;font-size:.72rem;margin-left:4px}
+body.is-admin header .eyebrow::after{content:" · 관리자 모드";color:#dc2626}
+.item{display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.item .ev{flex:1;margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 8px;font:inherit;font-size:.76rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.mini.del{color:#b91c1c}
+.wide{display:block;width:100%;margin-top:14px;text-align:center;padding:9px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+form.f label{display:block;font-size:.8rem;font-weight:600;color:var(--sub);margin:10px 0 4px}
+form.f input[type=text],form.f input[type=password],form.f input[type=date],form.f select,form.f textarea{width:100%;font:inherit;font-size:.92rem;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px}
+form.f textarea{min-height:90px;resize:vertical}
+form.f .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.88rem;color:var(--ink);font-weight:600}
+form.f .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.msg{font-size:.85rem;margin-top:10px;color:#b91c1c}
+.ok{color:#047857}
+.req{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.86rem}
+.req .meta{color:var(--sub);font-size:.76rem;margin-bottom:4px}
+.req.done{opacity:.55}
+.req .acts{display:flex;gap:6px;margin-top:8px}
+.tabs{display:flex;gap:6px;margin-bottom:4px}
+.log{font-size:.8rem;border-bottom:1px solid var(--line);padding:7px 0}
+dialog{width:min(480px,94vw);max-height:90vh}
+.db{max-height:calc(90vh - 60px);overflow:auto}
+
 @media (max-width:760px){
   h1{font-size:1.45rem}
   .day{min-height:58px;padding:6px 4px}
@@ -108,12 +140,15 @@ dialog::backdrop{background:rgba(15,23,42,.35)}
 <header>
   <div class="eyebrow">구월중학교 · 2026학년도 학년말</div>
   <h1>2027년 <span>1·2월</span> 학사력</h1>
-  <p class="lead">졸업식부터 새 학년 준비까지 한눈에 봅니다. 날짜를 누르면 자세한 내용이 나옵니다.</p>
+  <p class="lead">졸업식부터 새 학년 준비까지 한눈에 봅니다. 날짜를 누르면 자세한 내용과 <b>수정 요청</b> 단추가 나옵니다. 빗금 친 일정(<span style="border:1px dashed;border-radius:4px;padding:0 4px;font-size:.8em">추정</span>)은 작년 일정을 옮겨 적은 것으로, 확정이 필요합니다.</p>
 </header>
 
 <div class="toolbar">
   <div class="legend" id="legend"></div>
   <div class="right">
+    <span class="status" id="status">불러오는 중…</span>
+    <button class="btn" id="reqBtn" hidden>요청함</button>
+    <button class="btn admin" id="adminBtn">관리자</button>
     <a class="btn" href="haksaryeok-2027-1-2.pdf" download="2027.1~2월 학사력.pdf">인쇄용 PDF</a>
   </div>
 </div>
@@ -140,59 +175,71 @@ const CATS={
 const HOL={'2027-01-01':'신정','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절'};
 const EV=[
  ['2027-01-04','aca','졸업·진급 사정회','교직원협의회'],
- ['2027-01-04','new','중3 예비 고1 체육복 지원 안내 가정통신문','보건체육부'],
+ ['2027-01-04','new','중3 예비 고1 체육복 지원 안내 가정통신문','보건체육부',1],
  ['2027-01-06','aca','교과서 배부','1,2학년(신 2,3학년) · 창의학력부'],
- ['2027-01-06','aca','졸업식 예행연습','5,6교시 · 강당'],
+ ['2027-01-06','aca','졸업식 예행연습','5,6교시 · 강당',1],
  ['2027-01-07','aca','졸업식 10:00',''],
  ['2027-01-07','aca','1,2학년 종업식','1교시 08:40~09:25 · 2교시 09:30~10:15'],
- ['2027-01-07','new','신입생 체육복 지원계획 심의안건 발의','보건체육부 · 학교운영위원회 안건'],
+ ['2027-01-07','new','신입생 체육복 지원계획 심의안건 발의','보건체육부 · 학교운영위원회 안건',1],
  ['2027-01-08','aca','학년말 방학 시작','1.8.~2.28.'],
- ['2027-01-08','aca','교과서 배부 인건비 품의','창의학력부'],
- ['2027-01-14','new','신입생 배정 통지 교감 회의 10:00','10:00~11:00 · 동부교육지원청 4층 대회의실 · 배정통지서 수령, 학생등록·예비소집일 안내'],
+ ['2027-01-08','aca','교과서 배부 인건비 품의','창의학력부',1],
+ ['2027-01-14','new','신입생 배정 통지 교감 회의 10:00','10:00~11:00 · 동부교육지원청 4층 대회의실 · 배정통지서 수령, 학생등록·예비소집일 안내',1],
  ['2027-01-15','new','중학교 배정 발표 15:00','각 초등학교에서 발표 · 배정통지서 배부 · 예비소집 안내(홈페이지·문자)'],
- ['2027-01-18','new','신입생 예비소집 15:00','본관 1·2층 1학년 교실 · 배정통지서 회수, 안전교육, 가정통신문 배부(교복 치수 측정·자유학기제 수요조사·예방접종)'],
- ['2027-01-18','staff','3학년부 근무 14:30',''],
- ['2027-01-18','new','교복 치수 측정 시작 (~1.23.)','교복 업체 매장 방문, 네이버 예약제(작년 엘리트학생복 남동점, 10:00~19:00)'],
- ['2027-01-18','new','자유학기 활동 수요조사 시작 (~1.20.)','구글폼 · 주제선택 A·B, 진로탐색 1 편성용'],
- ['2027-01-20','new','자유학기 활동 수요조사 마감',''],
- ['2027-01-22','new','입학등록 포기원 마감 16:00','2층 본교무실 (학부모 방문 제출) · 학교폭력 관련 분반 희망 방문도 이날까지'],
- ['2027-01-23','new','교복 치수 측정 마감','1.18.~23.'],
- ['2027-01-25','new','입학 포기 현황 제출 16:00','동부교육지원청 중등교육과 (1.22. 기준)'],
- ['2027-01-27','new','체육복 집행·잔액 내역 제출 안내 공문','동부교육지원청'],
+ ['2027-01-18','new','신입생 예비소집 15:00','본관 1·2층 1학년 교실 · 배정통지서 회수, 안전교육, 가정통신문 배부(교복 치수 측정·자유학기제 수요조사·예방접종)',1],
+ ['2027-01-18','staff','3학년부 근무 14:30','',1],
+ ['2027-01-18','new','교복 치수 측정 시작 (~1.23.)','교복 업체 매장 방문, 네이버 예약제(작년 엘리트학생복 남동점, 10:00~19:00)',1],
+ ['2027-01-18','new','자유학기 활동 수요조사 시작 (~1.20.)','구글폼 · 주제선택 A·B, 진로탐색 1 편성용',1],
+ ['2027-01-20','new','자유학기 활동 수요조사 마감','',1],
+ ['2027-01-22','new','입학등록 포기원 마감 16:00','2층 본교무실 (학부모 방문 제출) · 학교폭력 관련 분반 희망 방문도 이날까지',1],
+ ['2027-01-23','new','교복 치수 측정 마감','1.18.~23.',1],
+ ['2027-01-25','new','입학 포기 현황 제출 16:00','동부교육지원청 중등교육과 (1.22. 기준)',1],
+ ['2027-01-27','new','체육복 집행·잔액 내역 제출 안내 공문','동부교육지원청',1],
  ['2027-02-03','hr','전보 내신 결과 발표','교감 회의'],
- ['2027-02-03','new','신입생 체육복 집행·잔액 내역 제출','동부교육지원청 · K에듀파인 자료집계'],
- ['2027-02-10','aca','학생부 점검일','1,2,3학년'],
- ['2027-02-11','aca','학생부 점검일','1,2,3학년'],
+ ['2027-02-03','new','신입생 체육복 집행·잔액 내역 제출','동부교육지원청 · K에듀파인 자료집계',1],
+ ['2027-02-10','aca','학생부 점검일','1,2,3학년',1],
+ ['2027-02-11','aca','학생부 점검일','1,2,3학년',1],
  ['2027-02-11','hr','신규교사 발표',''],
- ['2027-02-12','new','체육복 지원금 잔액 반납 안내 공문','동부교육지원청'],
+ ['2027-02-12','new','체육복 지원금 잔액 반납 안내 공문','동부교육지원청',1],
  ['2027-02-15','aca','학교생활기록부 결재',''],
  ['2027-02-15','hr','인사자문위원회',''],
  ['2027-02-16','staff','교육과정 워크숍 (1일차)','2026·2027학년도 근무 전교직원 출근'],
  ['2027-02-16','staff','교장선생님 정년퇴임식 & 송별회',''],
  ['2027-02-17','staff','교육과정 워크숍 (2일차)','2026·2027학년도 근무 전교직원 출근'],
- ['2027-02-18','new','체육복 지원금 집행잔액 반납','행정실'],
+ ['2027-02-18','new','체육복 지원금 집행잔액 반납','행정실',1],
  ['2027-02-22','new','신입생 OT','08:50~11:00 · 1학년 교실'],
- ['2027-02-22','staff','1학년부 근무 · 부장(신) 협의회',''],
- ['2027-02-24','aca','교과서 배부 인건비 지출','행정실'],
- ['2027-02-24','new','신입생 학급당 정원 안내 공문','동부교육지원청 (작년 남동구 30명, 일부 32명)'],
+ ['2027-02-22','staff','1학년부 근무 · 부장(신) 협의회','',1],
+ ['2027-02-24','aca','교과서 배부 인건비 지출','행정실',1],
+ ['2027-02-24','new','신입생 학급당 정원 안내 공문','동부교육지원청 (작년 남동구 30명, 일부 32명)',1],
  ['2027-02-25','new','반편성 결과·시간표 안내','학교 홈페이지'],
  ['2027-02-25','staff','학년 간담회','10:00 1학년 · 11:00 2학년 · 13:00 3학년 · 학년부(신) 근무'],
  ['2027-02-26','staff','2027학년도 기획위원회 13:00',''],
  ['2027-03-02','aca','개학식·입학식','2027학년도 시작'],
 ];
+const API='https://script.google.com/macros/s/AKfycbxqkMA8Fj3uSXzZhBS3lbATJO-3TAPOwMn3sYOt8I7QjGESSWFfpPEeEa7UayIO9DP12g/exec';
 const WD='일월화수목금토';
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const byDay={}; EV.forEach(e=>(byDay[e[0]]??=[]).push(e));
 const START=new Date(2026,11,27), END=new Date(2027,2,6);
 const inRange=d=>d>=new Date(2027,0,1)&&d<=new Date(2027,2,2);
 const isVac=d=>d>=new Date(2027,0,8)&&d<=new Date(2027,1,28);
 const todayKey=key(new Date());
-const off=new Set();
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const chip=(e,withSub)=>`<span class="ev ${e[1]}" data-c="${e[1]}">${esc(e[2])}${withSub&&e[3]?`<small>${esc(e[3])}</small>`:''}</span>`;
+const off=new Set(); let estOnly=false;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
 
-function build(){
-  const cal=document.getElementById('cal');
+let EVS=EV.map((e,i)=>({id:'L'+i,date:e[0],cat:e[1],title:e[2],sub:e[3]||'',est:!!e[4]}));
+let byDay={}, curDay=null, online=false;
+const ADM={pw:sessionStorage.getItem('hpw')||'',who:sessionStorage.getItem('hwho')||'',requests:[],log:[]};
+const isAdmin=()=>!!ADM.pw;
+
+const chip=(e,withSub)=>`<span class="ev ${e.cat}${e.est?' est':''}" data-c="${e.cat}" data-est="${e.est?1:0}">${esc(e.title)}${e.est?'<span class="tag">추정</span>':''}${withSub&&e.sub?`<small>${esc(e.sub)}</small>`:''}</span>`;
+const holChip=h=>`<span class="ev" style="color:var(--c-hol);background:var(--c-hol-bg)">${h}</span>`;
+const fmtK=k=>{const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d);return `${m}. ${d}.(${WD[dt.getDay()]})`;};
+
+function index(){byDay={};[...EVS].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>(byDay[e.date]??=[]).push(e));}
+
+function render(){
+  index();
+  const cal=$('cal'); cal.querySelectorAll('.week').forEach(w=>w.remove());
   let d=new Date(START), html='';
   while(d<=END){
     html+='<div class="week">';
@@ -204,7 +251,7 @@ function build(){
       html+=`<div class="${cls}" data-k="${k}">
         <div class="top">${showMon?`<span class="mon">${d.getMonth()+1}월</span>`:''}<span class="num">${d.getDate()}</span>${hol?`<span class="hname">${hol}</span>`:''}</div>
         ${evs.map(e=>chip(e,false)).join('')}
-        <div class="dots">${hol?'<i class="dot" style="background:var(--c-hol)"></i>':''}${evs.map(e=>`<i class="dot" data-c="${e[1]}" style="background:${CATS[e[1]].color}"></i>`).join('')}</div>
+        <div class="dots">${hol?'<i class="dot" style="background:var(--c-hol)"></i>':''}${evs.map(e=>`<i class="dot" data-c="${e.cat}" data-est="${e.est?1:0}" style="background:${CATS[e.cat]?.color||'#999'}"></i>`).join('')}</div>
       </div>`;
       d.setDate(d.getDate()+1);
     }
@@ -212,41 +259,160 @@ function build(){
   }
   cal.insertAdjacentHTML('beforeend',html);
   cal.querySelectorAll('.day:not(.out)').forEach(el=>el.onclick=()=>openDay(el.dataset.k));
-
-  // list
   const days=[...new Set([...Object.keys(byDay),...Object.keys(HOL)])].filter(k=>k<='2027-03-02').sort();
-  document.getElementById('list').innerHTML=days.map(k=>{
+  $('list').innerHTML=days.map(k=>{
     const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd), hol=HOL[k];
     return `<div class="row" data-k="${k}"><div class="d ${hol||dt.getDay()==0?'red':''}">${m}. ${dd}.<em>(${WD[dt.getDay()]})</em></div>
-      <div class="items">${hol?`<span class="ev" style="color:var(--c-hol);background:var(--c-hol-bg)">${hol}</span>`:''}${(byDay[k]||[]).map(e=>chip(e,true)).join('')}</div></div>`;
+      <div class="items">${hol?holChip(hol):''}${(byDay[k]||[]).map(e=>chip(e,true)).join('')}</div></div>`;
   }).join('');
-
-  // legend
-  document.getElementById('legend').innerHTML=Object.entries(CATS).map(([c,v])=>`<button data-c="${c}"><i style="background:${v.color}"></i>${v.name}</button>`).join('')+
-    `<button disabled style="cursor:default"><i style="background:var(--c-hol)"></i>공휴일</button>`;
+  $('list').querySelectorAll('.row').forEach(r=>r.onclick=()=>openDay(r.dataset.k));
+  applyFilter();
+  if(curDay&&$('dlg').open&&$('dbody').dataset.mode==='day') openDay(curDay);
+}
+function legend(){
+  $('legend').innerHTML=Object.entries(CATS).map(([c,v])=>`<button data-c="${c}"><i style="background:${v.color}"></i>${v.name}</button>`).join('')+
+    `<button disabled style="cursor:default"><i style="background:var(--c-hol)"></i>공휴일</button><button class="estbtn" id="estBtn">추정만 보기</button>`;
   document.querySelectorAll('.legend button[data-c]').forEach(b=>b.onclick=()=>{
     const c=b.dataset.c; off.has(c)?off.delete(c):off.add(c); b.classList.toggle('off'); applyFilter();
   });
+  $('estBtn').onclick=()=>{estOnly=!estOnly;$('estBtn').classList.toggle('on',estOnly);applyFilter();};
 }
 function applyFilter(){
-  document.querySelectorAll('[data-c].ev,[data-c].dot').forEach(el=>el.classList.toggle('hidden',off.has(el.dataset.c)));
+  document.querySelectorAll('#cal [data-c].ev,#cal [data-c].dot,#list [data-c].ev').forEach(el=>el.classList.toggle('hidden',off.has(el.dataset.c)||(estOnly&&el.dataset.est!=='1')));
   document.querySelectorAll('.row').forEach(r=>{
-    const vis=[...r.querySelectorAll('.ev')].some(e=>!e.classList.contains('hidden'));
+    const vis=[...r.querySelectorAll('.ev')].some(e=>!e.classList.contains('hidden')&&(!estOnly||e.dataset.est==='1'));
     r.classList.toggle('hidden',!vis);
   });
 }
-function openDay(k){
-  const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd);
-  document.getElementById('dt').textContent=`${y}년 ${m}월 ${dd}일 (${WD[dt.getDay()]})`;
-  const hol=HOL[k], evs=byDay[k]||[];
-  let h=hol?`<span class="ev" style="color:var(--c-hol);background:var(--c-hol-bg)">${hol}</span>`:'';
-  h+=evs.map(e=>chip(e,true)).join('');
-  if(isVac(dt)) h+=`<div class="none">학년말 방학 기간입니다.</div>`;
-  if(!hol&&!evs.length&&!isVac(dt)) h='<div class="none">등록된 일정이 없습니다.</div>';
-  document.getElementById('dbody').innerHTML=h;
-  document.getElementById('dlg').showModal();
+
+/* ---------- server ---------- */
+async function post(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
+  return r.json();
 }
-build();
+async function load(quiet){
+  try{
+    const r=await fetch(API+'?t='+Date.now()); const j=await r.json();
+    if(!j.ok) throw 0;
+    online=true;
+    if(j.events.length){EVS=j.events;}
+    const t=new Date(); $('status').textContent=`최신 일정 · ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 불러옴`; $('status').classList.remove('bad');
+    if(isAdmin()) $('reqBtn').innerHTML=`요청함${j.pending?`<span class="badge">${j.pending}</span>`:''}`;
+    render();
+  }catch(e){
+    online=false; $('status').textContent='저장소 연결 안 됨 (저장된 화면을 보여 줍니다)'; $('status').classList.add('bad');
+    if(!quiet) render();
+  }
+}
+
+/* ---------- dialogs ---------- */
+function show(title,html,mode){$('dt').textContent=title;$('dbody').innerHTML=html;$('dbody').dataset.mode=mode||'';if(!$('dlg').open)$('dlg').showModal();}
+function openDay(k){
+  curDay=k;
+  const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd);
+  const hol=HOL[k], evs=byDay[k]||[];
+  let h=hol?holChip(hol):'';
+  h+=evs.map(e=>`<div class="item">${chip(e,true)}${isAdmin()
+      ?`<button class="mini" data-edit="${esc(e.id)}">편집</button><button class="mini del" data-del="${esc(e.id)}">삭제</button>`
+      :`<button class="mini" data-req="${esc(e.id)}">수정 요청</button>`}</div>`).join('');
+  if(isVac(dt)) h+=`<div class="none">학년말 방학 기간입니다.</div>`;
+  if(!hol&&!evs.length&&!isVac(dt)) h+='<div class="none">등록된 일정이 없습니다.</div>';
+  h+=isAdmin()?`<button class="btn primary wide" id="addBtn">＋ 이 날짜에 일정 추가</button>`
+              :`<button class="btn wide" id="addReq">이 날짜에 일정 추가·변경 요청</button>`;
+  show(`${y}년 ${m}월 ${dd}일 (${WD[dt.getDay()]})`,h,'day');
+  $('dbody').querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>reqForm(k,EVS.find(e=>e.id==b.dataset.req)));
+  $('dbody').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editForm(EVS.find(e=>e.id==b.dataset.edit)));
+  $('dbody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delEv(EVS.find(e=>e.id==b.dataset.del),b));
+  $('addReq')&&($('addReq').onclick=()=>reqForm(k,null));
+  $('addBtn')&&($('addBtn').onclick=()=>editForm({date:k,cat:'aca',title:'',sub:'',est:false}));
+}
+function reqForm(k,ev){
+  show(`${fmtK(k)} ${ev?'수정 요청':'일정 요청'}`,`<form class="f" id="rf">
+    ${ev?`<div style="margin-top:6px">${chip(ev,true)}</div>`:''}
+    <label>이름 (선택)</label><input type="text" name="name" maxlength="30" value="${esc(localStorage.getItem('rname')||'')}">
+    <label>요청 내용</label><textarea name="content" required placeholder="${ev?'예) 날짜를 1.19.(화)로 옮겨 주세요 / 시각이 14:00입니다':'예) 이 날 ○○ 일정을 넣어 주세요'}"></textarea>
+    <div class="msg" id="rmsg"></div>
+    <div class="acts"><button type="button" class="btn" id="rback">뒤로</button><button class="btn primary">요청 보내기</button></div></form>`,'form');
+  $('rback').onclick=()=>openDay(k);
+  $('rf').onsubmit=async ev2=>{
+    ev2.preventDefault(); const f=new FormData($('rf')); const btn=$('rf').querySelector('.primary'); btn.disabled=true; $('rmsg').textContent='보내는 중…';
+    localStorage.setItem('rname',f.get('name'));
+    try{const j=await post({action:'request',name:f.get('name'),content:f.get('content'),date:k,targetId:ev?.id||'',targetTitle:ev?.title||''});
+      if(!j.ok) throw new Error(j.msg);
+      $('dbody').innerHTML='<p class="ok" style="font-weight:700">요청을 보냈습니다. 확인 뒤 반영하겠습니다.</p><button class="btn wide" id="rdone">닫기</button>'; $('rdone').onclick=()=>$('dlg').close();
+    }catch(e){$('rmsg').textContent='보내지 못했습니다: '+(e.message||'연결 오류'); btn.disabled=false;}
+  };
+}
+function editForm(ev){
+  const k=ev.date;
+  show(ev.id?'일정 편집':'일정 추가',`<form class="f" id="ef">
+    <label>날짜</label><input type="date" name="date" value="${esc(ev.date)}" min="2026-12-27" max="2027-03-06" required>
+    <label>분류</label><select name="cat">${Object.entries(CATS).map(([c,v])=>`<option value="${c}" ${c==ev.cat?'selected':''}>${v.name}</option>`).join('')}</select>
+    <label>제목</label><input type="text" name="title" value="${esc(ev.title)}" required>
+    <label>자세한 내용 (시각·장소·담당 등)</label><input type="text" name="sub" value="${esc(ev.sub)}">
+    <label class="chk"><input type="checkbox" name="est" ${ev.est?'checked':''}> 추정 일정 (아직 확정 안 됨)</label>
+    <div class="msg" id="emsg"></div>
+    <div class="acts"><button type="button" class="btn" id="eback">뒤로</button><button class="btn primary">저장</button></div></form>`,'form');
+  $('eback').onclick=()=>openDay(k);
+  $('ef').onsubmit=async e=>{
+    e.preventDefault(); const f=new FormData($('ef')); const btn=$('ef').querySelector('.primary'); btn.disabled=true; $('emsg').textContent='저장하는 중…';
+    const ne={id:ev.id&&!String(ev.id).startsWith('L')?ev.id:'',date:f.get('date'),cat:f.get('cat'),title:f.get('title'),sub:f.get('sub'),est:!!f.get('est')};
+    try{const j=await post({action:'save',pw:ADM.pw,who:ADM.who,event:ne}); if(!j.ok) throw new Error(j.msg);
+      ne.id=j.id; const i=EVS.findIndex(x=>x.id==ne.id); i>=0?EVS[i]=ne:EVS.push(ne);
+      curDay=ne.date; render(); openDay(ne.date); load(true);
+    }catch(err){$('emsg').textContent='저장하지 못했습니다: '+(err.message||'연결 오류'); btn.disabled=false;}
+  };
+}
+async function delEv(ev,btn){
+  if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='정말 삭제';return;}
+  btn.disabled=true;
+  try{const j=await post({action:'delete',pw:ADM.pw,who:ADM.who,id:ev.id}); if(!j.ok) throw new Error(j.msg);
+    EVS=EVS.filter(x=>x.id!=ev.id); render(); openDay(ev.date);
+  }catch(e){btn.textContent='실패: '+(e.message||'오류');}
+}
+function loginForm(){
+  show('관리자 모드',`<form class="f" id="lf">
+    <label>이름 (바뀐 내역에 남습니다)</label><input type="text" name="who" value="${esc(ADM.who)}" maxlength="30" required>
+    <label>비밀번호</label><input type="password" name="pw" required>
+    <div class="msg" id="lmsg"></div>
+    <div class="acts"><button class="btn primary">들어가기</button></div></form>`,'form');
+  $('lf').onsubmit=async e=>{
+    e.preventDefault(); const f=new FormData($('lf')); $('lmsg').textContent='확인 중…';
+    try{const j=await post({action:'login',pw:f.get('pw')}); if(!j.ok) throw new Error(j.msg);
+      ADM.pw=f.get('pw'); ADM.who=f.get('who'); sessionStorage.setItem('hpw',ADM.pw); sessionStorage.setItem('hwho',ADM.who);
+      ADM.requests=j.requests; ADM.log=j.log; adminUI(); $('dlg').close(); load(true);
+    }catch(err){$('lmsg').textContent=err.message||'연결 오류';}
+  };
+}
+function adminUI(){
+  document.body.classList.toggle('is-admin',isAdmin());
+  $('reqBtn').hidden=!isAdmin(); $('adminBtn').textContent=isAdmin()?'관리자 나가기':'관리자';
+}
+async function openReqs(tab){
+  show('요청함',`<div class="tabs"><button class="mini" id="t1">요청</button><button class="mini" id="t2">바뀐 내역</button></div><div id="rlist">불러오는 중…</div>`,'reqs');
+  $('t1').onclick=()=>openReqs('req'); $('t2').onclick=()=>openReqs('log');
+  try{const j=await post({action:'login',pw:ADM.pw}); if(!j.ok) throw new Error(j.msg); ADM.requests=j.requests; ADM.log=j.log;}catch(e){$('rlist').textContent='불러오지 못했습니다.';return;}
+  if(tab==='log'){
+    $('rlist').innerHTML=ADM.log.length?ADM.log.map(l=>{const a=l.after?JSON.parse(l.after):null,b=l.before?JSON.parse(l.before):null;
+      return `<div class="log"><b>${esc(l.action)}</b> · ${esc(l.time.slice(5,16))} · ${esc(l.who)}<br>${b?`<s>${esc(fmtK(b.date))} ${esc(b.title)}</s>`:''}${a&&b?' → ':''}${a?`${esc(fmtK(a.date))} ${esc(a.title)}${a.est?' (추정)':''}`:''}</div>`}).join(''):'<div class="none">아직 바뀐 일정이 없습니다.</div>';
+    return;
+  }
+  $('rlist').innerHTML=ADM.requests.length?ADM.requests.map(r=>`<div class="req ${r.status!=='대기'?'done':''}">
+    <div class="meta">${esc(String(r.time).slice(5,16))} · ${esc(r.name||'이름 없음')} · <b>${esc(r.status)}</b></div>
+    <div><b>${r.date?esc(fmtK(String(r.date))):''}</b> ${r.targetTitle?`「${esc(r.targetTitle)}」`:'(새 일정)'}</div>
+    <div style="white-space:pre-wrap;margin-top:4px">${esc(r.content)}</div>
+    <div class="acts">${r.date?`<button class="mini" data-go="${esc(r.date)}">그 날짜 열기</button>`:''}${r.status==='대기'?`<button class="mini" data-st="반영" data-id="${esc(r.id)}">반영함</button><button class="mini del" data-st="반려" data-id="${esc(r.id)}">반려</button>`:''}</div></div>`).join(''):'<div class="none">요청이 없습니다.</div>';
+  $('rlist').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openDay(b.dataset.go));
+  $('rlist').querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+    const j=await post({action:'reqStatus',pw:ADM.pw,id:b.dataset.id,status:b.dataset.st}); if(j.ok){openReqs('req');load(true);} else b.textContent='실패';});
+}
+$('adminBtn').onclick=()=>{ if(isAdmin()){ADM.pw='';sessionStorage.removeItem('hpw');adminUI();render();} else loginForm(); };
+$('reqBtn').onclick=()=>openReqs('req');
+$('dlg').addEventListener('close',()=>{curDay=null;});
+
+legend(); adminUI(); render(); load();
+setInterval(()=>{ if(!$('dlg').open) load(true); },60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!$('dlg').open) load(true); });
 </script>
 </body>
 </html>
