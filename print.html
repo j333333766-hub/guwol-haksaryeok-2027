@@ -11,7 +11,7 @@
 :root{
   --ink:#0f172a; --sub:#64748b; --faint:#94a3b8; --line:#e2e8f0; --navy:#1e293b;
   --red:#dc2626; --blue:#2563eb; --vac:#f1f5f9;
-  --aca:#1d4ed8; --new:#059669; --hr:#7c3aed; --staff:#d97706;
+  --aca:#1d4ed8; --new:#059669; --hr:#7c3aed; --staff:#eab308;
   --fs:8.6pt;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -67,6 +67,10 @@ body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-
 .mini td.has.hol .n{background:var(--red)}
 .mini td .dots{display:flex;justify-content:center;gap:.5mm;height:1.2mm;margin-top:.2mm}
 .mini td .dots i{width:1.1mm;height:1.1mm;border-radius:50%}
+/* 교사 출근일: 노란 바탕 + 빨간 테두리 */
+.mini td.work{background:#fef08a;box-shadow:inset 0 0 0 .45mm var(--red)}
+.dr.work .d{background:#fef08a;box-shadow:inset 0 0 0 .35mm var(--red);border-radius:.8mm;padding-left:1mm;margin-right:1.2mm;align-self:start}
+.mnote i.wk{background:#fef08a;border:.35mm solid var(--red);margin-left:1mm}
 .mini td.x{color:#cbd5e1}
 .mnote{font-size:7.4pt;color:var(--sub)}
 .mnote i{display:inline-block;width:3mm;height:2mm;background:var(--vac);border:.2mm solid #cbd5e1;border-radius:.5mm;vertical-align:-.2mm;margin-right:.6mm}
@@ -94,13 +98,15 @@ body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);-webkit-
 <div class="sheet" id="sheet"><div class="msg">일정을 불러오는 중입니다…</div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxqkMA8Fj3uSXzZhBS3lbATJO-3TAPOwMn3sYOt8I7QjGESSWFfpPEeEa7UayIO9DP12g/exec';
-const COL={aca:'#1d4ed8',new:'#059669',hr:'#7c3aed',staff:'#d97706',hol:'#dc2626'};
+const COL={aca:'#1d4ed8',new:'#059669',hr:'#7c3aed',staff:'#eab308',hol:'#dc2626'};
 const NAME={aca:'학사·졸업',new:'신입생',hr:'인사',staff:'교직원'};
 const HOL={'2027-01-01':'신정','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절'};
 const VAC=['2027-01-08','2027-02-28'];
 // 핵심 일정 띠: 제목에 맞는 첫 일정을 뽑는다
 const KEYS=[[/^졸업식( 10|$)/,'졸업식·종업식'],[/배정 ?발표/,'중학교 배정 발표'],[/예비소집/,'신입생 예비소집'],[/워크숍/,'교육과정 워크숍'],[/OT/,'신입생 OT'],[/개학|입학식/,'개학식·입학식']];
 const W='일월화수목금토';
+// 교사 출근일 = 학년말 방학 중 「교직원」(staff) 일정이 있는 날
+const isWork=(k,es)=>k>=VAC[0]&&k<=VAC[1]&&!HOL[k]&&(es||[]).some(e=>e.cat==='staff');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const ymd=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const dow=k=>new Date(k+'T00:00:00').getDay();
@@ -120,7 +126,7 @@ function render(evs,at){
     let h='<table class="mini"><tr>'+[...W].map(w=>`<th>${w}</th>`).join('')+'</tr><tr>';
     for(let i=0;i<first;i++) h+='<td class="x"></td>';
     for(let d=1;d<=last;d++){const k=ymd(y,m,d),w=(first+d-1)%7,es=by[k]||[];
-      const vac=k>=VAC[0]&&k<=VAC[1], cls=[w===0?'sun':w===6?'sat':'',HOL[k]?'hol':'',vac?'vac':'',vac&&(k===VAC[0]||w===0||d===1)?'s':'',es.length||HOL[k]?'has':''].join(' ');
+      const vac=k>=VAC[0]&&k<=VAC[1], cls=[w===0?'sun':w===6?'sat':'',HOL[k]?'hol':'',vac?'vac':'',vac&&(k===VAC[0]||w===0||d===1)?'s':'',es.length||HOL[k]?'has':'',isWork(k,es)?'work':''].join(' ');
       const dots=[...new Set(es.map(e=>e.cat))].slice(0,4).map(c=>`<i style="background:${COL[c]||COL.aca}"></i>`).join('');
       h+=`<td class="${cls}"><span class="n">${d}</span><div class="dots">${dots}</div></td>`;
       if(w===6&&d<last) h+='</tr><tr>'}
@@ -131,7 +137,7 @@ function render(evs,at){
     const rows=days.map(k=>{const w=dow(k),hol=HOL[k];
       const items=(hol?[`<div class="ev hol" style="--c:${COL.hol}"><i></i><div><span class="t">${esc(hol)}</span></div></div>`]:[])
         .concat((by[k]||[]).map(e=>`<div class="ev${e.est?' est':''}" style="--c:${COL[e.cat]||COL.aca}"><i></i><div><span class="t">${esc(e.title)}</span>${short(e.sub)?` <span class="s">${esc(short(e.sub))}</span>`:''}${e.est?'<span class="tag">추정</span>':''}</div></div>`));
-      return `<div class="dr${w===0||hol?' red':w===6?' sat':''}"><div class="d">${+k.slice(8,10)}<em>${W[w]}</em></div><div>${items.join('')}</div></div>`}).join('');
+      return `<div class="dr${w===0||hol?' red':w===6?' sat':''}${isWork(k,by[k])?' work':''}"><div class="d">${+k.slice(8,10)}<em>${W[w]}</em></div><div>${items.join('')}</div></div>`}).join('');
     return {cal:`<div><div class="mh"><b>${m}월</b><span>${y}</span></div>${h}</div>`,
       rows:`<div class="ms">${m}월 <small>${y}</small></div>${rows}`}};
   const J=month(2027,1), F=month(2027,2);
@@ -139,7 +145,7 @@ function render(evs,at){
   document.getElementById('sheet').innerHTML=`
   <div class="head"><div><div class="eb">구월중학교 · 2026학년도 학년말 · 새 학년 준비</div><h1>2027 <b>1·2월</b> 학사력</h1></div>
     <div class="rt"><div class="legend">${Object.keys(NAME).map(c=>`<span><i style="background:${COL[c]}"></i>${NAME[c]}</span>`).join('')}<span class="est">추정</span></div>
-    <span class="mnote"><i></i>학년말 방학(1.8.~2.28.) · 빨간 날짜 = 공휴일</span> · 확정 ${evs.length-nest}건 · 추정 ${nest}건 · ${esc(at)} 기준</div></div>
+    <span class="mnote"><i></i>학년말 방학(1.8.~2.28.) · 빨간 날짜 = 공휴일 · <i class="wk"></i>교사 출근일</span> · 확정 ${evs.length-nest}건 · 추정 ${nest}건 · ${esc(at)} 기준</div></div>
   <div class="keys" style="--kn:${Math.min(keys.length,7)}">${keyHtml}</div>
   <div class="months"><div class="cals">${J.cal}${F.cal}</div><div class="ags"><div class="agenda">${J.rows}</div><div class="agenda">${F.rows}</div></div></div>
   <div class="foot"><span>「추정」은 작년 일정을 옮겨 적은 것으로 바뀔 수 있습니다. 최신 일정과 수정 요청: j333333766-hub.github.io/guwol-haksaryeok-2027</span><span>구월중학교 교무기획부</span></div>`;

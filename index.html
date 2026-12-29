@@ -13,7 +13,7 @@
   --c-aca:#1d4ed8;  --c-aca-bg:#dbeafe;
   --c-new:#047857;  --c-new-bg:#d1fae5;
   --c-hr:#7c3aed;   --c-hr-bg:#ede9fe;
-  --c-staff:#b45309;--c-staff-bg:#fef3c7;
+  --c-staff:#854d0e;--c-staff-bg:#fde047;
   --vac:#f1f5f9;
 }
 *{box-sizing:border-box}
@@ -59,6 +59,12 @@ h1 span{color:var(--c-aca)}
 .ev.hr{color:var(--c-hr);background:var(--c-hr-bg)}
 .ev.staff{color:var(--c-staff);background:var(--c-staff-bg)}
 .ev.hidden,.dot.hidden{display:none}
+/* 교사 출근일: 노란 바탕 + 빨간 테두리 */
+.day.work,.day.work:hover{background:#fef9c3;box-shadow:inset 0 0 0 3px var(--red)}
+.day.work.today{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px var(--c-aca)}
+.row.work .d{background:#fef08a;box-shadow:inset 0 0 0 2px var(--red)}
+.wk{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;padding:5px 8px}
+.wk i{width:16px;height:12px;background:#fef08a;border:2px solid var(--red);border-radius:3px}
 .vlabel{position:absolute;right:8px;top:9px;font-size:.68rem;color:#64748b;font-weight:600}
 .dots{display:none}
 
@@ -171,7 +177,7 @@ const CATS={
   aca:{name:'학사·졸업',color:'var(--c-aca)'},
   new:{name:'신입생',color:'var(--c-new)'},
   hr:{name:'인사',color:'var(--c-hr)'},
-  staff:{name:'교직원',color:'var(--c-staff)'},
+  staff:{name:'교직원',color:'#eab308'},
 };
 const HOL={'2027-01-01':'신정','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절'};
 const EV=[
@@ -223,6 +229,8 @@ const START=new Date(2026,11,27), END=new Date(2027,2,6);
 const inRange=d=>d>=new Date(2027,0,1)&&d<=new Date(2027,2,2);
 const isVac=d=>d>=new Date(2027,0,8)&&d<=new Date(2027,1,28);
 const todayKey=key(new Date());
+// 교사 출근일 = 학년말 방학 중 「교직원」(staff) 일정이 있는 날(시트 분류를 따라 자동)
+const isWork=(k,d)=>isVac(d)&&!HOL[k]&&(byDay[k]||[]).some(e=>e.cat==="staff");
 const off=new Set(); let estOnly=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
@@ -246,7 +254,7 @@ function render(){
     html+='<div class="week">';
     for(let i=0;i<7;i++){
       const k=key(d), wd=d.getDay(), inr=inRange(d), hol=HOL[k];
-      const cls=['day', wd==0?'sun':'', wd==6?'sat':'', hol?'hol':'', inr&&isVac(d)?'vac':'', !inr?'out':'', k==todayKey?'today':''].join(' ');
+      const cls=['day', wd==0?'sun':'', wd==6?'sat':'', hol?'hol':'', inr&&isVac(d)?'vac':'', !inr?'out':'', isWork(k,d)?'work':'', k==todayKey?'today':''].join(' ');
       const showMon=d.getDate()==1 || (+d==+START);
       const evs=byDay[k]||[];
       html+=`<div class="${cls}" data-k="${k}">
@@ -263,7 +271,7 @@ function render(){
   const days=[...new Set([...Object.keys(byDay),...Object.keys(HOL)])].filter(k=>k<='2027-03-02').sort();
   $('list').innerHTML=days.map(k=>{
     const [y,m,dd]=k.split('-').map(Number), dt=new Date(y,m-1,dd), hol=HOL[k];
-    return `<div class="row" data-k="${k}"><div class="d ${hol||dt.getDay()==0?'red':''}">${m}. ${dd}.<em>(${WD[dt.getDay()]})</em></div>
+    return `<div class="row${isWork(k,dt)?' work':''}" data-k="${k}"><div class="d ${hol||dt.getDay()==0?'red':''}">${m}. ${dd}.<em>(${WD[dt.getDay()]})</em></div>
       <div class="items">${hol?holChip(hol):''}${(byDay[k]||[]).map(e=>chip(e,true)).join('')}</div></div>`;
   }).join('');
   $('list').querySelectorAll('.row').forEach(r=>r.onclick=()=>openDay(r.dataset.k));
@@ -272,7 +280,7 @@ function render(){
 }
 function legend(){
   $('legend').innerHTML=Object.entries(CATS).map(([c,v])=>`<button data-c="${c}"><i style="background:${v.color}"></i>${v.name}</button>`).join('')+
-    `<button disabled style="cursor:default"><i style="background:var(--c-hol)"></i>공휴일</button><button class="estbtn" id="estBtn">추정만 보기</button>`;
+    `<button disabled style="cursor:default"><i style="background:var(--c-hol)"></i>공휴일</button><span class="wk"><i></i>교사 출근일</span><button class="estbtn" id="estBtn">추정만 보기</button>`;
   document.querySelectorAll('.legend button[data-c]').forEach(b=>b.onclick=()=>{
     const c=b.dataset.c; off.has(c)?off.delete(c):off.add(c); b.classList.toggle('off'); applyFilter();
   });
